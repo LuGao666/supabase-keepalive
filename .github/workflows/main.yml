@@ -1,0 +1,20 @@
+name: Supabase 自动保活
+on:
+  schedule:
+    # 每5天执行一次（UTC时间0点，北京时间8点）
+    # 比7天的阈值留足余量，防止GitHub Actions延迟
+    - cron: '0 0 */5 * *'
+  
+  # 允许手动点击运行测试
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 执行数据库查询保活
+        run: |
+          curl -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/version" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Content-Type: application/json"
